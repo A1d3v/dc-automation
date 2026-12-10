@@ -1,0 +1,6 @@
+*.retry
+*.vault_pass
+.vault_pass*
+*.pem
+id_*
+!*.pub
