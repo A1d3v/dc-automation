@@ -1,0 +1,7 @@
+- name: Apply baseline to all servers
+  hosts: all
+  become: true
+  serial: "25%"          # rolling: 25% of hosts at a time
+  max_fail_percentage: 10
+  roles:
+    - baseline

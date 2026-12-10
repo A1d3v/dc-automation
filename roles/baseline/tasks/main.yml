@@ -1,0 +1,19 @@
+- name: Install baseline packages
+  ansible.builtin.apt:
+    name: [chrony, rsyslog, curl]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Configure NTP
+  ansible.builtin.template:
+    src: chrony.conf.j2
+    dest: /etc/chrony/chrony.conf
+    mode: "0644"
+  notify: Restart chrony
+
+- name: Ensure chrony is running
+  ansible.builtin.service:
+    name: chrony
+    state: started
+    enabled: true
