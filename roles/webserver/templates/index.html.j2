@@ -1,0 +1,10 @@
+<h1>Served by {{ inventory_hostname }}</h1>
+<p>Version: {{ site_version }}</p>
+```
+
+`roles/webserver/handlers/main.yml`:
+```yaml
+- name: Reload nginx
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded
