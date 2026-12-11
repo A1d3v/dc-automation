@@ -1,0 +1,18 @@
+- name: Deploy web tier
+  hosts: webservers
+  become: true
+  serial: 1                     # one server at a time
+  max_fail_percentage: 0        # stop everything if any host fails
+  roles:
+    - webserver
+  post_tasks:
+    - name: Health check
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}/"
+        status_code: 200
+      delegate_to: localhost
+      become: false
+      retries: 5
+      delay: 2
+      register: health
+      until: health.status == 200
