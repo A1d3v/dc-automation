@@ -1,0 +1,11 @@
+- name: Configure database credentials
+  hosts: dbservers
+  become: true
+  tasks:
+    - name: Write DB credentials file
+      ansible.builtin.copy:
+        dest: /etc/db-credentials.conf
+        content: "password={{ db_password }}\n"
+        owner: root
+        mode: "0600"
+      no_log: true
