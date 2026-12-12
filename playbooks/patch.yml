@@ -1,0 +1,28 @@
+- name: Rolling OS patching
+  hosts: all
+  become: true
+  serial: 1
+  max_fail_percentage: 0
+  tasks:
+    - name: Upgrade all packages
+      ansible.builtin.apt:
+        upgrade: dist
+        update_cache: true
+
+    - name: Check if reboot is required
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_flag
+
+    - name: Reboot if required
+      ansible.builtin.reboot:
+        reboot_timeout: 300
+      when: reboot_flag.stat.exists
+
+    - name: Verify SSH and services are back
+      ansible.builtin.service_facts:
+
+    - name: Fail if chrony is not running
+      ansible.builtin.assert:
+        that: ansible_facts.services['chrony.service'].state == 'running'
+        fail_msg: "chrony down after patching on {{ inventory_hostname }}"

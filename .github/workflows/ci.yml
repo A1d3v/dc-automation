@@ -1,0 +1,49 @@
+---
+name: CI-CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: pip install ansible ansible-lint yamllint
+      - name: Write vault password
+        run: echo "${{ secrets.ANSIBLE_VAULT_PASSWORD }}" > .vault_pass
+      - name: YAML lint
+        run: yamllint .
+      - name: Ansible lint
+        run: ansible-lint playbooks/ roles/
+      - name: Syntax check
+        run: ansible-playbook playbooks/baseline.yml --syntax-check
+
+  deploy-staging:
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: self-hosted
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write vault password
+        run: echo "${{ secrets.ANSIBLE_VAULT_PASSWORD }}" > .vault_pass
+      - name: Deploy to staging
+        run: ansible-playbook -i inventories/staging/hosts.yml playbooks/baseline.yml
+
+  deploy-prod:
+    needs: deploy-staging
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write vault password
+        run: echo "${{ secrets.ANSIBLE_VAULT_PASSWORD }}" > .vault_pass
+      - name: Dry run
+        run: ansible-playbook -i inventories/prod/hosts.yml playbooks/baseline.yml --check --diff
+      - name: Deploy to production
+        run: ansible-playbook -i inventories/prod/hosts.yml playbooks/baseline.yml
