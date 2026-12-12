@@ -4,3 +4,6 @@
 *.pem
 id_*
 !*.pub
+actions-runner/
+actions-runner/
+actions-runner/
