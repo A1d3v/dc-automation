@@ -5,3 +5,6 @@ rules:
   line-length:
     max: 160
   document-start: disable
+  braces:
+    min-spaces-inside: 0
+    max-spaces-inside: 1
